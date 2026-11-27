@@ -199,15 +199,14 @@ function RightPanel({
             {useDefaultManzanaLocation && (
               <div
                 style={{
-                  marginBottom: '2px',
-                  fontSize: '10px',
-                  fontWeight: 600,
-                  color: '#16858f',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.3px'
+                  marginBottom: '7px',
+                  fontSize: '13px',
+                  lineHeight: 1.3,
+                  fontWeight: 'bold',
+                  color: '#117d86'
                 }}
               >
-                Ubicación predeterminada
+                Ubicación Predeterminada
               </div>
             )}
             <div>

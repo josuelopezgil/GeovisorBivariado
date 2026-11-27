@@ -236,7 +236,7 @@ export function generarExpresionBivariada(
 
   });
 
-  expression.push('#cccccc');
+  expression.push('rgba(235, 235, 235, 0.25)');
 
   return expression;
 }

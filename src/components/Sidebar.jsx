@@ -482,7 +482,7 @@ return (
 
       <div
         style={{
-          height: '52px',
+          minHeight: '52px',
 
           display: 'flex',
 
@@ -495,7 +495,7 @@ return (
 
           padding:
             sidebarOpen
-              ? '0 12px'
+              ? '8px 12px'
               : '0',
 
           borderBottom:
@@ -517,7 +517,7 @@ return (
             }}
           >
 
-            Geovisor Bivariado de Informaci&#243;n Sociodemogr&#225;fica
+            Geovisor de An&#225;lisis Bivariado de Informaci&#243;n Sociodemogr&#225;fica
 
           </div>
 

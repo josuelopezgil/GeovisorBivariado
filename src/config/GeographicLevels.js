@@ -193,7 +193,7 @@ export const GEOGRAPHIC_CONFIG = {
 /**
  * Nivel por defecto
  */
-export const DEFAULT_LEVEL = GEOGRAPHIC_LEVELS.MUNICIPIO;
+export const DEFAULT_LEVEL = GEOGRAPHIC_LEVELS.MANZANA;
 
 /**
  * Retorna la configuración del nivel geográfico.

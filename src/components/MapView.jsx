@@ -74,6 +74,10 @@ function formatearValorIndicador(valor) {
     });
 }
 
+function getBoundaryLineOpacity(nivelGeografico, showBivariate3D) {
+    return showBivariate3D || nivelGeografico === "manzana" ? 0 : 1;
+}
+
 function filtrarCrucesPorMunicipio(cruce, codigoMunicipio) {
     if (!codigoMunicipio) return cruce;
     return Object.fromEntries(
@@ -153,6 +157,8 @@ function MapView({
 
   const firstManzanaZoomRef =
     useRef(false);
+  const [centroidsLoaded, setCentroidsLoaded] = useState(false);
+  const manzanaTilesLoadingRef = useRef(false);
 
   const municipiosInfoRef = useRef({});
   const departamentosInfoRef = useRef({});
@@ -164,13 +170,17 @@ function MapView({
   const latestLoadBRef = useRef(0);
   const pendingIndicatorLoadsRef = useRef(new Set());
 
-  const finishIndicatorLoad = useCallback((indicator, requestId, requestRef) => {
-      if (requestId !== requestRef.current) return;
-      pendingIndicatorLoadsRef.current.delete(indicator);
-      if (pendingIndicatorLoadsRef.current.size === 0) {
+  const stopLoadingIfIdle = useCallback(() => {
+      if (pendingIndicatorLoadsRef.current.size === 0 && !manzanaTilesLoadingRef.current) {
           setLoading(false);
       }
   }, [setLoading]);
+
+  const finishIndicatorLoad = useCallback((indicator, requestId, requestRef) => {
+      if (requestId !== requestRef.current) return;
+      pendingIndicatorLoadsRef.current.delete(indicator);
+      stopLoadingIfIdle();
+  }, [stopLoadingIfIdle]);
 
   const frameworkRef = useRef({
 
@@ -810,10 +820,10 @@ useEffect(() => {
             noche: {
                 type: 'raster',
                 tiles: [
-                    'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}.png'
+                    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
                 ],
                 tileSize: 256,
-                attribution: '&copy; <a href="https://stadiamaps.com/attribution/">Stadia Maps</a> &copy; Stamen Design &copy; OpenMapTiles &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                attribution: 'Tiles &copy; Esri'
             }
 
         },
@@ -1016,7 +1026,7 @@ useEffect(() => {
     }
 }, [showBivariate3D, basemap, mapReady, nivelGeografico]);
 
-/* Hide the white boundary stroke while thematic polygons are extruded. */
+/* Hide the white boundary stroke in manzana level or while thematic polygons are extruded. */
 useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -1026,7 +1036,7 @@ useEffect(() => {
         map.setPaintProperty(
             lineLayer,
             "line-opacity",
-            showBivariate3D ? 0 : 1
+            getBoundaryLineOpacity(nivelGeografico, showBivariate3D)
         );
     }
 }, [showBivariate3D, nivelGeografico, mapReady]);
@@ -1171,6 +1181,10 @@ useEffect(() => {
         'Error cargando centroides:',
         error
       );
+
+    } finally {
+
+      setCentroidsLoaded(true);
 
     }
 
@@ -1470,7 +1484,7 @@ useEffect(() => {
                     cantidadB: Object.keys(clasesB).length
                 }
             );
-            setLoading(false);
+            stopLoadingIfIdle();
             return;
         }
 
@@ -1529,7 +1543,7 @@ useEffect(() => {
               "No hay cruces para el municipio visible.",
               { nivelGeografico, municipio: codigoMunicipioVisible }
           );
-          setLoading(false);
+          stopLoadingIfIdle();
           return;
       }
 
@@ -1571,7 +1585,7 @@ useEffect(() => {
 
     if (Object.keys(cruce).length === 0) {
         console.warn("No se generaron cruces bivariados para el nivel actual.");
-        setLoading(false);
+        stopLoadingIfIdle();
         return;
     }
 
@@ -1631,7 +1645,7 @@ useEffect(() => {
               fillLayerId
           );
 
-          setLoading(false);
+          stopLoadingIfIdle();
 
           return;
 
@@ -1659,21 +1673,25 @@ useEffect(() => {
               map.setPaintProperty(
                   lineLayerId,
                   "line-opacity",
-                  showBivariate3DRef.current ? 0 : 1
+                  getBoundaryLineOpacity(nivelGeografico, showBivariate3DRef.current)
               );
           }
       } catch (error) {
           console.error("Error aplicando la expresión bivariada:", error);
       }
 
-      setLoading(false);
+      if (manzanaTilesLoadingRef.current) {
+          setLoadingMessage("Cargando capa de manzanas...");
+      }
+      stopLoadingIfIdle();
 
   }, [
       mapReady,
       nivelGeografico,
       municipio,
       setLoading,
-      setLoadingMessage
+      setLoadingMessage,
+      stopLoadingIfIdle
   ]);
 
    
@@ -1719,7 +1737,7 @@ useEffect(() => {
             map.setPaintProperty(
                 lineLayerId,
                 "line-opacity",
-                showBivariate3DRef.current ? 0 : 1
+                getBoundaryLineOpacity(nivelGeografico, showBivariate3DRef.current)
             );
         }
 
@@ -1733,6 +1751,26 @@ useEffect(() => {
 
     }, [nivelGeografico, mapReady]);
 
+
+    /*
+    ==================================================
+    ESTADO DE CARGA AL ENTRAR A MANZANA
+    ==================================================
+    */
+
+    useEffect(() => {
+        if (nivelGeografico !== "manzana") {
+            manzanaTilesLoadingRef.current = false;
+            stopLoadingIfIdle();
+            return;
+        }
+
+        if (!firstManzanaZoomRef.current) {
+            manzanaTilesLoadingRef.current = true;
+            setLoadingMessage("Cargando capa de manzanas...");
+            setLoading(true);
+        }
+    }, [nivelGeografico, setLoading, setLoadingMessage, stopLoadingIfIdle]);
 
     /*
     ==================================================
@@ -1769,87 +1807,82 @@ useEffect(() => {
             centroidesMpioRef.current.length
         );
 
-        if (!mapReady)
+        if (!mapReady || !mapRef.current || nivelGeografico !== "manzana")
             return;
 
-        if (!mapRef.current)
+        if (!centroidsLoaded)
             return;
 
-        if (
-            nivelGeografico !== "manzana"
-        )
-            return;
+        const map = mapRef.current;
 
-        if (
-            firstManzanaZoomRef.current
-        )
-            return;
+        const finishManzanaLoad = () => {
+            if (!manzanaTilesLoadingRef.current) return;
+            manzanaTilesLoadingRef.current = false;
+            stopLoadingIfIdle();
+        };
 
-        if (
-            !centroidesMpioRef.current.length
-        )
-            return;
+        if (!firstManzanaZoomRef.current) {
+            firstManzanaZoomRef.current = true;
 
-        firstManzanaZoomRef.current =
-            true;
+            if (centroidesMpioRef.current.length) {
+                /*
+                ==========================================
+                MUNICIPIO SELECCIONADO O VISTA POR DEFECTO
+                ==========================================
+                */
+                const targetMunicipio = municipio && municipio.trim() !== ""
+                    ? municipio
+                    : "05001";
 
-        /*
-        ==========================================
-        MUNICIPIO SELECCIONADO
-        ==========================================
-        */
+                debugLog(
+                    targetMunicipio === "05001" && !municipio
+                        ? "Zoom Manzana por defecto a Medellín (05001)"
+                        : "Zoom Manzana al municipio seleccionado:",
+                    targetMunicipio
+                );
 
-        if (
-            municipio &&
-            municipio.trim() !== ""
-        ) {
-
-            debugLog(
-                "Zoom Manzana al municipio seleccionado:",
-                municipio
-            );
-
-            zoomToMunicipio(
-                mapRef.current,
-                municipio,
-                centroidesMpioRef.current
-            );
-
-            return;
-
+                zoomToMunicipio(
+                    map,
+                    targetMunicipio,
+                    centroidesMpioRef.current
+                );
+            } else if (!map.isMoving() && map.areTilesLoaded()) {
+                finishManzanaLoad();
+                return;
+            }
         }
 
-        /*
-        ==========================================
-        SIN MUNICIPIO
-        ==========================================
-        */
+        if (!manzanaTilesLoadingRef.current)
+            return;
 
-        debugLog(
-            "Sin municipio seleccionado."
-        );
+        let cancelled = false;
+        const onIdle = () => {
+            if (!cancelled) {
+                finishManzanaLoad();
+            }
+        };
 
-        /*
-        ==========================================
-        VISTA POR DEFECTO
-        ==========================================
-        */
+        map.once("idle", onIdle);
 
-        debugLog(
-            "Zoom Manzana por defecto a Medellín (05001)"
-        );
+        const fallbackTimer = setTimeout(() => {
+            if (!cancelled) {
+                finishManzanaLoad();
+            }
+        }, 10000);
 
-        zoomToMunicipio(
-            mapRef.current,
-            "05001",
-            centroidesMpioRef.current
-        );
+        return () => {
+            cancelled = true;
+            clearTimeout(fallbackTimer);
+            map.off("idle", onIdle);
+        };
 
     }, [
         mapReady,
+        centroidsLoaded,
         nivelGeografico,
         municipio,
-        departamento
+        departamento,
+        stopLoadingIfIdle
     ]);
 
 
@@ -1919,9 +1952,7 @@ useEffect(() => {
             latestLoadARef.current += 1;
             pendingIndicatorLoadsRef.current.delete("A");
             datosARef.current = {};
-            if (pendingIndicatorLoadsRef.current.size === 0) {
-                setLoading(false);
-            }
+            stopLoadingIfIdle();
             return;
         }
 
@@ -2036,7 +2067,9 @@ useEffect(() => {
         mapReady,
         updateMap,
         setLoading,
+        setLoadingMessage,
         finishIndicatorLoad,
+        stopLoadingIfIdle,
         setShowNoDataModal
     ]);
 
@@ -2053,9 +2086,7 @@ useEffect(() => {
         latestLoadBRef.current += 1;
         pendingIndicatorLoadsRef.current.delete("B");
         datosBRef.current = {};
-        if (pendingIndicatorLoadsRef.current.size === 0) {
-            setLoading(false);
-        }
+        stopLoadingIfIdle();
         return;
     }
 
@@ -2182,7 +2213,9 @@ useEffect(() => {
     mapReady,
     updateMap,
     setLoading,
+    setLoadingMessage,
     finishIndicatorLoad,
+    stopLoadingIfIdle,
     setShowNoDataModal
 ]);
 

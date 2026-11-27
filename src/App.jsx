@@ -4,7 +4,7 @@ import Sidebar from './components/Sidebar';
 import MapView from './components/MapView';
 import HelpModal from './components/HelpModal';
 import RightPanel from './components/RightPanel';
-import { GEOGRAPHIC_LEVELS } from './config/GeographicLevels';
+import { DEFAULT_LEVEL, GEOGRAPHIC_LEVELS } from './config/GeographicLevels';
 import { BASEMAPS } from './config/basemaps';
 import LoadingOverlay from "./components/LoadingOverlay";
 import NoDataModal from "./components/NoDataModal";
@@ -51,7 +51,7 @@ NIVEL GEOGRÁFICO
 */
 
 const [nivelGeografico, setNivelGeografico] =
-  useState(GEOGRAPHIC_LEVELS.MUNICIPIO);
+  useState(DEFAULT_LEVEL);
 
   /*
   ==========================================
@@ -107,7 +107,7 @@ const [nivelGeografico, setNivelGeografico] =
   ==========================================
   */
   const [showBivariate, setShowBivariate] = useState(true);
-  const [showBuildings, setShowBuildings] = useState(true);
+  const [showBuildings, setShowBuildings] = useState(false);
   const [showBivariate3D, setShowBivariate3D] = useState(false);
   const [extrusionVariable, setExtrusionVariable] = useState('A');
   const [extrusionHeights, setExtrusionHeights] = useState({
@@ -137,9 +137,13 @@ const [nivelGeografico, setNivelGeografico] =
   ==========================================
   */
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(DEFAULT_LEVEL === GEOGRAPHIC_LEVELS.MANZANA);
   const [loadingMessage, setLoadingMessage] =
-    useState("Cargando...");
+    useState(
+      DEFAULT_LEVEL === GEOGRAPHIC_LEVELS.MANZANA
+        ? "Cargando capa de manzanas..."
+        : "Cargando..."
+    );
 
   const [showNoDataModal, setShowNoDataModal] = useState(false);
 

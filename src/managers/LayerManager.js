@@ -320,7 +320,11 @@ class LayerManager extends BaseManager {
 
 
                 "line-width":
-                    0.4
+                    0.4,
+
+
+                "line-opacity":
+                    this.currentLevel === "manzana" ? 0 : 1
 
 
             }

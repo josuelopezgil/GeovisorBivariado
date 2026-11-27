@@ -40,7 +40,7 @@ function HelpModal({ show, onClose }) {
           <>
             <h3 style={headingStyle}>Acerca de esta aplicación</h3>
             <p style={paragraphStyle}>
-              El <b>Geovisor Bivariado de Información Sociodemográfica</b> es
+              El <b>Geovisor de Análisis Bivariado de Información Sociodemográfica</b> es
               una herramienta de exploración, visualización y análisis espacial
               que permite combinar y representar simultáneamente dos
               indicadores estadísticos sobre el territorio colombiano.
@@ -293,8 +293,7 @@ function HelpModal({ show, onClose }) {
             <ul>
               <li><a style={linkStyle} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>: datos cartográficos con licencia ODbL; se usa para mapas base callejero y urbano 3D.</li>
               <li><a style={linkStyle} href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>: teselas vectoriales empleadas por la capa de edificios 3D. Atribución indicada: “OpenFreeMap © OpenMapTiles. Data from OpenStreetMap”.</li>
-              <li><a style={linkStyle} href="https://support.esri.com/en-us/knowledge-base/what-is-the-correct-way-to-cite-an-arcgis-online-basema-000012040" target="_blank" rel="noreferrer">Esri</a>: mapa Canvas Light Gray e imágenes World Imagery; la atribución de imágenes incluye las fuentes especificadas por Esri.</li>
-              <li><a style={linkStyle} href="https://stadiamaps.com/attribution/" target="_blank" rel="noreferrer">Stadia Maps</a>: mapa base oscuro; su página indica los créditos de los datos y estilos asociados.</li>
+              <li><a style={linkStyle} href="https://support.esri.com/en-us/knowledge-base/what-is-the-correct-way-to-cite-an-arcgis-online-basema-000012040" target="_blank" rel="noreferrer">Esri</a>: mapas Canvas Light Gray, Canvas Dark Gray (modo noche) e imágenes World Imagery; la atribución de imágenes incluye las fuentes especificadas por Esri.</li>
               <li><a style={linkStyle} href="https://carto.com/attribution/" target="_blank" rel="noreferrer">CARTO</a>: los estilos Positron y Dark Matter están definidos en la configuración del proyecto, pero su uso efectivo en el mapa actual no está confirmado.</li>
             </ul>
             <p style={{ ...paragraphStyle, fontSize: '13px', color: '#475569' }}>
@@ -437,7 +436,7 @@ function HelpModal({ show, onClose }) {
           alignItems: 'center', justifyContent: 'space-between', gap: '12px'
         }}>
           <h2 id="help-modal-title" style={{ margin: 0, minWidth: 0, flex: '1 1 auto', overflowWrap: 'anywhere', fontSize: 'clamp(15px, 4vw, 19px)', lineHeight: 1.3, color: '#fff' }}>
-            Ayuda del <b>Geovisor Bivariado de Información Sociodemográfica</b>
+            Ayuda del <b>Geovisor de Análisis Bivariado de Información Sociodemográfica</b>
           </h2>
           <button
             type="button" onClick={onClose} aria-label="Cerrar ayuda" title="Cerrar"
@@ -453,9 +452,15 @@ function HelpModal({ show, onClose }) {
           role="tablist"
           aria-label="Secciones de ayuda"
           onKeyDown={(event) => selectTabWithKeyboard(event, activeTab)}
-            style={{ display: 'flex', overflowX: 'auto', flex: '0 0 auto',
-            borderBottom: '1px solid #dbe5e8', background: '#f8fbfc', padding: '6px 8px',
-            scrollbarWidth: 'thin', scrollbarColor: '#94a3b8 #f8fbfc', WebkitOverflowScrolling: 'touch', scrollSnapType: 'x proximity' }}
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: '4px 6px',
+            flex: '0 0 auto',
+            borderBottom: '1px solid #dbe5e8',
+            background: '#f8fbfc',
+            padding: '6px 10px'
+          }}
         >
           {tabLabels.map((tab, index) => (
             <button
@@ -470,7 +475,7 @@ function HelpModal({ show, onClose }) {
               tabIndex={activeTab === index ? 0 : -1}
               onClick={() => setActiveTab(index)}
               style={{
-                flex: '0 0 auto', padding: '8px 11px', border: 0, scrollSnapAlign: 'start',
+                flex: '0 0 auto', padding: '7px 11px', border: 0,
                 borderBottom: activeTab === index ? '3px solid #13858f' : '3px solid transparent',
                 borderRadius: '6px 6px 0 0', background: activeTab === index ? '#eaf6f7' : 'transparent',
                 color: activeTab === index ? '#126c74' : '#475569',

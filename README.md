@@ -1,4 +1,4 @@
-# Geovisor Bivariado de Información Sociodemográfica
+# Geovisor de Análisis Bivariado de Información Sociodemográfica
 
 Aplicación web construida con React y Vite para explorar información sociodemográfica en un mapa bivariado.
 

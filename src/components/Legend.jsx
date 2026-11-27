@@ -472,8 +472,8 @@ function Legend({
           <div style={{
               width: "18px",
               height: "18px",
-              backgroundColor: "#cccccc",
-              border: "1px solid #999",
+              backgroundColor: "rgba(235, 235, 235, 0.35)",
+              border: "1px solid #cbd5e1",
               flexShrink: 0
           }}></div>
           <span>
